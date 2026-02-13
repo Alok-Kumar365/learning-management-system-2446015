@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alok  Tech skill - Mobile App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3d5afe">
+    <link rel="apple-touch-icon" href="logo.png">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --surface-color: #121212;
+            --surface-light: #1e1e1e;
+            --primary: #3d5afe; /* Professional Blue/Purple */
+            --text-main: #ffffff;
+            --text-sec: #b0b0b0;
+            --success: #00e676;
+            --danger: #ff1744;
+            --nav-height: 60px;
+            --border-color: #333;
+        }
+
+        body.light-mode {
+            --bg-color: #f0f2f5;
+            --surface-color: #ffffff;
+            --surface-light: #e4e6eb;
+            --text-main: #050505;
+            --text-sec: #65676b;
+            --border-color: #ccc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UI Components --- */
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            padding-bottom: 80px; /* Space for nav */
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .active-screen { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2, h3 { margin-bottom: 15px; }
+        .text-sec { color: var(--text-sec); font-size: 0.9rem; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--surface-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 16px;
+        }
+        input:focus { border-color: var(--primary); outline: none; }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-secondary { background: var(--surface-light); border: 1px solid #333; }
+        .btn-danger { background: var(--danger); }
+
+        /* Password Strength */
+        .strength-bar { height: 4px; background: #333; margin-top: 5px; border-radius: 2px; overflow: hidden; }
+        .strength-fill { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; }
+
+        /* Cards */
+        .card {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .course-img {
+            width: 100%;
+            height: 150px;
+            background: #333;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+        }
+
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: var(--surface-light);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+            z-index: 100;
+        }
+        .nav-item {
+            color: var(--text-sec);
+            text-align: center;
+            font-size: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; display: block; }
+        .nav-item.active { color: var(--primary); }
+
+        .nav-badge {
+            position: absolute;
+            top: 3px;
+            left: 50%;
+            margin-left: 5px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #333;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        /* Profile */
+        .profile-header { text-align: center; margin-bottom: 20px; }
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #333;
+            margin: 0 auto 10px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        /* Video / Lesson */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            margin-bottom: 15px;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        /* Certificate Canvas (Hidden) */
+        #certCanvas { display: none; }
+        
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--surface-light); padding: 10px 20px; border-radius: 20px;
+            border: 1px solid var(--primary); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            z-index: 999;
+        }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Reviews */
+        .review-item { border-bottom: 1px solid var(--border-color); padding: 15px 0; }
+        .review-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .review-user { font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .review-date { font-size: 0.8rem; color: var(--text-sec); }
+        .review-stars { color: gold; font-size: 0.9rem; margin-bottom: 5px; }
+
+        /* Leaderboard */
+        .leaderboard-item { display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color); }
+        .leaderboard-rank { font-size: 1.5rem; font-weight: bold; width: 40px; text-align: center; margin-right: 15px; color: var(--text-sec); }
+        .rank-1 { color: gold; }
+        .rank-2 { color: silver; }
+        .rank-3 { color: #cd7f32; }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <!-- Screen: Auth (Login/Signup) -->
+    <div id="auth-screen" class="screen active-screen">
+        <div style="text-align: center; margin-top: 50px; margin-bottom: 30px;">
+            <img src="logo.png" alt="Alok tech Skills" style="width: 250px; max-width: 90%; height: auto; margin-bottom: 15px;">
+            <p class="text-sec">Learn anything, anywhere.</p>
+        </div>
+
+        <div id="login-form">
+            <h2>Login</h2>
+            <input type="text" id="login-user" placeholder="Username / Email" class="form-group">
+            <input type="password" id="login-pass" placeholder="Password" class="form-group">
+            <button class="btn" onclick="app.login()">Sign In</button>
+            <p class="text-sec" style="margin-top: 15px; text-align: center;" onclick="ui.toggleAuth('signup')">New here? <b>Sign Up</b></p>
+            <p class="text-sec" style="margin-top: 10px; text-align: center;" onclick="ui.toggleAuth('forgot')">Forgot Password?</p>
+            <div style="background: var(--surface-light); padding: 10px; border-radius: 8px; margin-top: 20px; font-size: 0.85rem; border: 1px solid #333;">
+                <p style="color: var(--primary); margin-bottom: 5px;"><b>Demo Credentials:</b></p>
+                <p>Admin: <b>admin</b> / <b>admin123</b></p>
+                <p>Instructor: <b>instructor</b> / <b>instructor123</b></p>
+            </div>
+        </div>
+
+        <div id="signup-form" style="display:none;">
+            <h2>Sign Up</h2>
+            <select id="signup-role" class="form-group">
+                <option value="student">Student</option>
+                <option value="instructor">Instructor</option>
+            </select>
+            <input type="text" id="signup-name" placeholder="Full Name" class="form-group">
+            <input type="email" id="signup-email" placeholder="Email" class="form-group">
+            <input type="text" id="signup-bio" placeholder="Qualification/Bio (Instructors only)" class="form-group">
+            <input type="password" id="signup-pass" placeholder="Password" class="form-group" onkeyup="app.checkStrength(this.value)">
+            <div class="strength-bar"><div id="strength-fill" class="strength-fill"></div></div>
+            <p id="strength-text" class="text-sec" style="font-size: 12px; margin-bottom: 10px;">Password Strength</p>
+            
+            <button class="btn" onclick="app.signup()">Create Account</button>
+            <p class="text-sec" style="margin-top: 15px; text-align: center;" onclick="ui.toggleAuth('login')">Already have an account? <b>Login</b></p>
+        </div>
+
+        <div id="forgot-pass-form" style="display:none;">
+            <h2>Reset Password</h2>
+            <p class="text-sec" style="margin-bottom: 20px;">Enter your email to receive a reset link.</p>
+            <input type="email" id="reset-email" placeholder="Enter your email" class="form-group">
+            <button class="btn" onclick="app.resetPassword()">Send Reset Link</button>
+            <p class="text-sec" style="margin-top: 15px; text-align: center;" onclick="ui.toggleAuth('login')">Back to <b>Login</b></p>
+        </div>
+    </div>
+
+    <!-- Screen: Dashboard (Student/Instructor) -->
+    <div id="home-screen" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Explore Courses</h2>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <div onclick="ui.showLeaderboard()" style="cursor: pointer; background: var(--surface-light); padding: 8px 12px; border-radius: 20px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-trophy" style="color: gold;"></i> <span style="font-size: 0.8rem; font-weight: bold;">Leaderboard</span>
+                </div>
+                <div class="text-sec" id="user-greeting">Hi, User</div>
+            </div>
+        </div>
+        <div style="margin-bottom: 20px; position: relative;">
+            <i class="fas fa-search" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-sec);"></i>
+            <input type="text" id="course-search" placeholder="Search courses..." onkeyup="app.renderHome()" style="padding: 15px 15px 15px 50px; border-radius: 30px; font-size: 1.1rem;">
+        </div>
+        <div id="course-list">
+            <!-- Courses rendered here -->
+        </div>
+    </div>
+
+    <!-- Screen: My Learning (Student) -->
+    <div id="my-courses-screen" class="screen">
+        <h2>My Learning</h2>
+        <div id="enrolled-list">
+            <!-- Enrolled courses -->
+        </div>
+    </div>
+
+    <!-- Screen: Admin Dashboard -->
+    <div id="admin-screen" class="screen">
+        <h2>Admin Dashboard</h2>
+        <div class="card">
+            <h3>Stats</h3>
+            <p>Total Users: <span id="stat-users">0</span></p>
+            <p>Total Courses: <span id="stat-courses">0</span></p>
+            <div style="margin-top: 20px; position: relative; height: 250px;">
+                <canvas id="adminChart"></canvas>
+            </div>
+            <h4 style="margin-top: 20px; margin-bottom: 10px; color: var(--text-sec);">User Distribution</h4>
+            <div style="margin-top: 10px; position: relative; height: 250px;">
+                <canvas id="userPieChart"></canvas>
+            </div>
+            <button class="btn" style="margin-top: 20px; background: var(--success);" onclick="app.exportCSV()"><i class="fas fa-file-csv"></i> Export Stats to CSV</button>
+        </div>
+        
+        <div class="card">
+            <h3>Certificate Template Settings</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label class="text-sec" style="font-size: 0.9rem;">Border & Accent Color</label>
+                    <input type="color" id="cert-col-primary" style="height: 40px; cursor: pointer; margin-top: 5px;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label class="text-sec" style="font-size: 0.9rem;">Header Text Color</label>
+                    <input type="color" id="cert-col-secondary" style="height: 40px; cursor: pointer; margin-top: 5px;">
+                </div>
+            </div>
+            <button class="btn" style="margin-top: 15px;" onclick="app.saveCertSettings()">Save Colors</button>
+        </div>
+
+        <h3>Manage Courses</h3>
+        <button class="btn" onclick="ui.showAddCourseModal()">+ Add New Course</button>
+        <div id="admin-course-list" style="margin-top: 20px;"></div>
+    </div>
+
+    <!-- Screen: Add Course (Admin/Instructor) -->
+    <div id="add-course-screen" class="screen">
+        <h2>Create Course</h2>
+        <input type="text" id="c-title" placeholder="Course Title" class="form-group">
+        <textarea id="c-desc" placeholder="Description" rows="3" class="form-group"></textarea>
+        <input type="text" id="c-instructor" placeholder="Instructor Name" class="form-group">
+        <input type="number" id="c-price" placeholder="Price ($)" class="form-group">
+        <input type="text" id="c-img" placeholder="Cover Image URL (Optional)" class="form-group">
+        
+        <h3>Lessons (YouTube URLs)</h3>
+        <div id="lesson-inputs">
+            <input type="text" placeholder="Lesson 1 YouTube URL" class="form-group lesson-url">
+        </div>
+        <button class="btn btn-secondary" onclick="ui.addLessonInput()">+ Add Another Lesson</button>
+        
+        <button class="btn" style="margin-top: 20px;" onclick="app.createCourse()">Publish Course</button>
+        <button class="btn btn-danger" onclick="ui.nav('home-screen')">Cancel</button>
+    </div>
+
+    <!-- Screen: Course Player -->
+    <div id="player-screen" class="screen">
+        <button class="btn-secondary" style="width: auto; padding: 5px 10px; margin-bottom: 10px;" onclick="ui.nav('my-courses-screen')"> Back</button>
+        <h2 id="player-title">Course Title</h2>
+        <div class="video-container">
+            <iframe id="video-frame" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+        <div class="card">
+            <h3>Course Progress</h3>
+            <div class="progress-container">
+                <div id="player-progress" class="progress-bar"></div>
+            </div>
+            <p id="player-percent" class="text-sec">0% Completed</p>
+        </div>
+        <h3>Lessons</h3>
+        <div id="player-lessons"></div>
+        
+        <div id="certificate-area" style="display:none; margin-top: 25px; animation: fadeIn 0.8s ease;">
+            <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--success)); text-align: center; border: none; padding: 30px;">
+                <i class="fas fa-award fa-4x" style="color: white; margin-bottom: 15px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));"></i>
+                <h2 style="color: white; margin-bottom: 10px;">Congratulations!</h2>
+                <p style="color: rgba(255,255,255,0.9); margin-bottom: 20px;">You've officially completed this course.</p>
+                <button class="btn" style="background: white; color: var(--primary); width: auto; padding: 12px 30px; border-radius: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);" onclick="app.generateCertificate()"><i class="fas fa-file-download"></i> Download Certificate</button>
+                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; width: auto; padding: 12px 30px; border-radius: 25px; margin-left: 10px; border: 1px solid rgba(255,255,255,0.5);" onclick="app.emailCertificate(this)"><i class="fas fa-envelope"></i> Email to Me</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h3>Reviews & Ratings</h3>
+            <div id="review-form-container" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                <p class="text-sec" style="margin-bottom: 10px;">How was your experience?</p>
+                <div id="rating-input" style="margin-bottom: 15px; color: gold; font-size: 1.5rem; cursor: pointer;">
+                    <i class="far fa-star" data-val="1" onclick="app.setRating(1)"></i>
+                    <i class="far fa-star" data-val="2" onclick="app.setRating(2)"></i>
+                    <i class="far fa-star" data-val="3" onclick="app.setRating(3)"></i>
+                    <i class="far fa-star" data-val="4" onclick="app.setRating(4)"></i>
+                    <i class="far fa-star" data-val="5" onclick="app.setRating(5)"></i>
+                </div>
+                <textarea id="review-text" placeholder="Write a review..." rows="3" class="form-group"></textarea>
+                <button class="btn" onclick="app.submitReview()">Submit Review</button>
+            </div>
+            <div id="reviews-list"></div>
+        </div>
+    </div>
+
+    <!-- Screen: Profile -->
+    <div id="profile-screen" class="screen">
+        <div class="profile-header">
+            <img id="profile-img-display" src="" class="profile-pic" alt="Profile">
+            <h2 id="profile-name">Name</h2>
+            <p id="profile-role" class="text-sec">Role</p>
+            <p id="profile-bio" class="text-sec" style="margin-top: 5px;"></p>
+        </div>
+        
+        <div class="card">
+            <h3>Settings</h3>
+            <p class="text-sec">Change Profile Picture</p>
+            <input type="file" id="profile-upload" accept="image/*" class="form-group" onchange="app.updateProfilePic()">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" onchange="app.toggleTheme()" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn btn-danger" onclick="app.logout()">Logout</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="main-nav" style="display: none;">
+        <div class="nav-item" onclick="ui.nav('home-screen')">
+            <i class="fas fa-home"></i> Home
+        </div>
+        <div class="nav-item" onclick="ui.nav('my-courses-screen')" id="nav-learning">
+            <i class="fas fa-book-open"></i> My Learning
+            <span id="learning-badge" class="nav-badge">0</span>
+        </div>
+        <div class="nav-item" onclick="ui.nav('admin-screen')" id="nav-admin" style="display: none;">
+            <i class="fas fa-cog"></i> Admin
+        </div>
+        <div class="nav-item" onclick="ui.nav('profile-screen')">
+            <i class="fas fa-user"></i> Profile
+        </div>
+    </nav>
+
+    <!-- Hidden Canvas for Certificate Generation -->
+    <canvas id="certCanvas" width="800" height="600"></canvas>
+
+    <!-- Course Preview Modal -->
+    <div id="course-preview-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; justify-content:center; align-items:center;">
+        <div class="card" style="width:90%; max-width:500px; max-height:90vh; overflow-y:auto; position:relative; animation: fadeIn 0.3s ease;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:20px; cursor:pointer; color:var(--text-sec);" onclick="ui.closeModal()"></i>
+            <div class="course-img" style="height:180px; margin-bottom:15px;"><i class="fas fa-play-circle fa-3x"></i></div>
+            <h2 id="preview-title">Course Title</h2>
+            <p id="preview-desc" class="text-sec" style="margin-bottom:15px;">Description</p>
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:0.9rem;">
+                <span><i class="fas fa-chalkboard-teacher"></i> <span id="preview-instructor">Name</span></span>
+                <span><i class="fas fa-star" style="color:gold;"></i> <span id="preview-rating">0</span></span>
+            </div>
+            
+            <h3>Syllabus</h3>
+            <div id="preview-lessons" style="margin-bottom:20px;"></div>
+            
+            <button class="btn" id="preview-enroll-btn">Enroll Now</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboard-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; justify-content:center; align-items:center;">
+        <div class="card" style="width:90%; max-width:400px; max-height:80vh; overflow-y:auto; position:relative; animation: fadeIn 0.3s ease;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:20px; cursor:pointer; color:var(--text-sec);" onclick="ui.closeLeaderboard()"></i>
+            <h2 style="text-align: center; margin-bottom: 20px;"><i class="fas fa-trophy" style="color: gold;"></i> Top Learners</h2>
+            <div id="leaderboard-list"></div>
+        </div>
+    </div>
+
+    <!-- Download App Modal -->
+    <div id="download-app-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:3000; justify-content:center; align-items:center;">
+        <div class="card" style="width:90%; max-width:350px; text-align:center; animation: fadeIn 0.3s ease; position: relative;">
+            <i class="fas fa-times" style="position:absolute; top:10px; right:10px; font-size:20px; cursor:pointer; color:var(--text-sec);" onclick="document.getElementById('download-app-modal').style.display='none'"></i>
+            <img src="logo.png" alt="App Icon" style="width: 100px; height: auto; margin-bottom: 15px;">
+            <h3>Get the Mobile App</h3>
+            <p class="text-sec" style="margin-bottom: 20px;">Experience better learning on the go with our dedicated mobile app.</p>
+            <button class="btn" onclick="app.installApp()">Install App</button>
+            <p class="text-sec" style="margin-top: 10px; font-size: 0.8rem; cursor: pointer;" onclick="document.getElementById('download-app-modal').style.display='none'">Continue in Browser</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Simulator (Mock Backend) ---
+        const db = {
+            users: JSON.parse(localStorage.getItem('lms_users')) || [
+                { id: 1, name: "Admin User", email: "admin", pass: "admin123", role: "admin", bio: "System Administrator", pic: null },
+                { id: 2, name: "Instructor Demo", email: "instructor", pass: "instructor123", role: "instructor", bio: "Demo Instructor", pic: null },
+                { id: 3, name: "Student Demo", email: "student", pass: "student123", role: "student", bio: "Learning...", pic: null }
+            ],
+            courses: JSON.parse(localStorage.getItem('lms_courses')) || [
+                { 
+                    id: 1, 
+                    title: "Web Development Bootcamp", 
+                    desc: "Learn HTML, CSS, and JS from scratch.", 
+                    instructor: "Alok Kumar", 
+                    price: 49.99,
+                    lessons: [
+                        {title: "Intro to HTML", type: "video", url: "https://www.youtube.com/watch?v=kUMe1FH4CHE"}, // Sample link
+                        {title: "CSS Basics", type: "video", url: "https://www.youtube.com/watch?v=1Rs2ND1ryYc"}
+                    ],
+                    rating: 4.5
+                }
+            ],
+            enrollments: JSON.parse(localStorage.getItem('lms_enrollments')) || [],
+            enrollments: JSON.parse(localStorage.getItem('lms_enrollments')) || [],
+            settings: JSON.parse(localStorage.getItem('lms_settings')) || {
+                certPrimary: "#3d5afe",
+                certSecondary: "#1a237e"
+            }
+        };
+
+        // --- PWA Install Logic ---
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('download-app-modal').style.display = 'flex';
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        const saveDB = () => {
+            localStorage.setItem('lms_users', JSON.stringify(db.users));
+            localStorage.setItem('lms_courses', JSON.stringify(db.courses));
+            localStorage.setItem('lms_enrollments', JSON.stringify(db.enrollments));
+            localStorage.setItem('lms_settings', JSON.stringify(db.settings));
+        };
+
+        // --- Application State ---
+        let currentUser = JSON.parse(localStorage.getItem('lms_current_user'));
+        let currentCourseId = null;
+        let currentRatingVal = 0;
+
+        // --- UI Controller ---
+        const ui = {
+            toggleAuth: (mode) => {
+                document.getElementById('login-form').style.display = mode === 'login' ? 'block' : 'none';
+                document.getElementById('signup-form').style.display = mode === 'signup' ? 'block' : 'none';
+                document.getElementById('forgot-pass-form').style.display = mode === 'forgot' ? 'block' : 'none';
+            },
+            
+            nav: (screenId) => {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+                document.getElementById(screenId).classList.add('active-screen');
+                
+                // Refresh data based on screen
+                if(screenId === 'home-screen') app.renderHome();
+                if(screenId === 'my-courses-screen') app.renderMyCourses();
+                if(screenId === 'admin-screen') app.renderAdmin();
+                if(screenId === 'profile-screen') app.renderProfile();
+            },
+
+            showToast: (msg) => {
+                const t = document.getElementById('toast');
+                t.innerText = msg;
+                t.style.opacity = 1;
+                setTimeout(() => t.style.opacity = 0, 3000);
+            },
+
+            showAddCourseModal: () => {
+                ui.nav('add-course-screen');
+            },
+
+            addLessonInput: () => {
+                const div = document.createElement('input');
+                div.type = 'text';
+                div.className = 'form-group lesson-url';
+                div.placeholder = 'Next Lesson YouTube URL';
+                document.getElementById('lesson-inputs').appendChild(div);
+            },
+
+            showCoursePreview: (id) => {
+                const course = db.courses.find(c => c.id === id);
+                if(!course) return;
+
+                document.getElementById('preview-title').innerText = course.title;
+                document.getElementById('preview-desc').innerText = course.desc;
+                document.getElementById('preview-instructor').innerText = course.instructor;
+                document.getElementById('preview-rating').innerText = course.rating || 'N/A';
+                
+                const list = document.getElementById('preview-lessons');
+                list.innerHTML = '';
+                course.lessons.forEach((l, i) => {
+                    list.innerHTML += `
+                        <div style="padding:10px; border-bottom:1px solid var(--border-color); font-size:0.9rem; color:var(--text-sec);">
+                            <i class="fas fa-play-circle" style="margin-right:10px;"></i> ${l.title}
+                        </div>`;
+                });
+
+                const btn = document.getElementById('preview-enroll-btn');
+                const isEnrolled = db.enrollments.find(e => e.userId === currentUser.id && e.courseId === id);
+                
+                btn.innerText = isEnrolled ? "Continue Learning" : "Enroll Now";
+                btn.onclick = () => {
+                    app.enroll(id);
+                    ui.closeModal();
+                };
+
+                document.getElementById('course-preview-modal').style.display = 'flex';
+            },
+
+            closeModal: () => {
+                document.getElementById('course-preview-modal').style.display = 'none';
+            },
+
+            showLeaderboard: () => {
+                // Filter students and calculate scores
+                const students = db.users.filter(u => u.role === 'student');
+                const data = students.map(s => {
+                    const completed = db.enrollments.filter(e => e.userId === s.id && e.completed).length;
+                    return { name: s.name, pic: s.pic, score: completed };
+                });
+                
+                // Sort by score descending
+                data.sort((a, b) => b.score - a.score);
+                
+                const list = document.getElementById('leaderboard-list');
+                list.innerHTML = '';
+                
+                if(data.length === 0) list.innerHTML = '<p class="text-sec" style="text-align:center;">No students yet.</p>';
+
+                data.forEach((u, i) => {
+                    let rankClass = i === 0 ? 'rank-1' : (i === 1 ? 'rank-2' : (i === 2 ? 'rank-3' : ''));
+                    list.innerHTML += `
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank ${rankClass}">${i+1}</div>
+                            <img src="${u.pic || 'https://via.placeholder.com/40?text=' + u.name.charAt(0)}" style="width:40px; height:40px; border-radius:50%; margin-right:15px; object-fit:cover;">
+                            <div style="flex:1;">
+                                <div style="font-weight:bold;">${u.name}</div>
+                                <div class="text-sec" style="font-size:0.8rem;">${u.score} Courses Completed</div>
+                            </div>
+                            ${i < 3 ? '<i class="fas fa-crown" style="color:' + (i===0?'gold':(i===1?'silver':'#cd7f32')) + '"></i>' : ''}
+                        </div>
+                    `;
+                });
+                document.getElementById('leaderboard-modal').style.display = 'flex';
+            },
+
+            closeLeaderboard: () => {
+                document.getElementById('leaderboard-modal').style.display = 'none';
+            }
+        };
+
+        // --- Logic Controller ---
+        const app = {
+            init: () => {
+                // Show Download App Modal Every Time
+                if (!window.matchMedia('(display-mode: standalone)').matches) {
+                    setTimeout(() => {
+                        document.getElementById('download-app-modal').style.display = 'flex';
+                    }, 2000);
+                }
+
+                if (currentUser) {
+                    app.setupNavForRole();
+                    ui.nav('home-screen');
+                } else {
+                    document.getElementById('auth-screen').classList.add('active-screen');
+                }
+
+                // Initialize Theme
+                if(localStorage.getItem('lms_theme') === 'light') {
+                    document.body.classList.add('light-mode');
+                    if(document.getElementById('theme-toggle')) document.getElementById('theme-toggle').checked = false;
+                }
+            },
+
+            installApp: async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    document.getElementById('download-app-modal').style.display = 'none';
+                } else {
+                    alert('To install:\n\niOS: Tap "Share" -> "Add to Home Screen"\n\nAndroid/Desktop: Look for the "Install" icon in your browser address bar or menu.');
+                    document.getElementById('download-app-modal').style.display = 'none';
+                }
+            },
+
+            // --- Authentication ---
+            checkStrength: (pass) => {
+                let strength = 0;
+                if(pass.length > 5) strength += 20;
+                if(pass.match(/[A-Z]/)) strength += 20;
+                if(pass.match(/[0-9]/)) strength += 20;
+                if(pass.match(/[^a-zA-Z0-9]/)) strength += 20;
+                if(pass.length > 10) strength += 20;
+
+                const bar = document.getElementById('strength-fill');
+                const txt = document.getElementById('strength-text');
+                bar.style.width = strength + '%';
+                
+                if(strength < 40) { bar.style.background = 'red'; txt.innerText = "Weak"; }
+                else if(strength < 80) { bar.style.background = 'orange'; txt.innerText = "Medium"; }
+                else { bar.style.background = '#00e676'; txt.innerText = "Strong"; }
+            },
+
+            signup: () => {
+                const role = document.getElementById('signup-role').value;
+                const name = document.getElementById('signup-name').value.trim();
+                const email = document.getElementById('signup-email').value.trim().toLowerCase();
+                const pass = document.getElementById('signup-pass').value.trim();
+                const bio = document.getElementById('signup-bio').value.trim();
+
+                if(!name || !email || !pass) return alert("Please fill all fields");
+
+                // Check if user exists
+                if(db.users.find(u => u.email === email)) {
+                    return alert("User with this email already exists.");
+                }
+
+                // In real app: Server-side hashing
+                const newUser = { id: Date.now(), name, email, pass, role, bio, pic: null };
+                db.users.push(newUser);
+                saveDB();
+                ui.showToast("Account Created! Login now.");
+                ui.toggleAuth('login');
+                
+                // Auto-fill login for convenience
+                document.getElementById('login-user').value = email;
+            },
+
+            resetPassword: () => {
+                const email = document.getElementById('reset-email').value;
+                if(!email) return alert("Please enter your email.");
+                
+                // Simulate API call
+                setTimeout(() => {
+                    ui.showToast(`Reset link sent to ${email}`);
+                    ui.toggleAuth('login');
+                }, 1000);
+            },
+
+            login: () => {
+                const userIn = document.getElementById('login-user').value.trim().toLowerCase();
+                const passIn = document.getElementById('login-pass').value.trim();
+
+                // Specific Check for Admin (Hardcoded per prompt request)
+                if(userIn === 'admin' && passIn === 'admin123') { // you can change the admin user name and password from here
+                    const adminUser = db.users.find(u => u.role === 'admin');
+                    currentUser = adminUser;
+                } else {
+                    currentUser = db.users.find(u => u.email === userIn && u.pass === passIn);
+                }
+
+                if(currentUser) {
+                    localStorage.setItem('lms_current_user', JSON.stringify(currentUser));
+                    app.setupNavForRole();
+                    ui.nav('home-screen');
+                } else {
+                    alert("Invalid Credentials");
+                }
+            },
+
+            logout: () => {
+                currentUser = null;
+                localStorage.removeItem('lms_current_user');
+                document.getElementById('main-nav').style.display = 'none';
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+                document.getElementById('auth-screen').classList.add('active-screen');
+            },
+
+            setupNavForRole: () => {
+                document.getElementById('main-nav').style.display = 'flex';
+                document.getElementById('user-greeting').innerText = `Hi, ${currentUser.name}`;
+                
+                // Show Admin tab only for admins
+                if(currentUser.role === 'admin') {
+                    document.getElementById('nav-admin').style.display = 'block';
+                } else {
+                    document.getElementById('nav-admin').style.display = 'none';
+                }
+                app.updateLearningBadge();
+            },
+
+            // --- Profile ---
+            updateProfilePic: () => {
+                const file = document.getElementById('profile-upload').files[0];
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    currentUser.pic = reader.result;
+                    // Update in DB array
+                    const idx = db.users.findIndex(u => u.id === currentUser.id);
+                    db.users[idx] = currentUser;
+                    localStorage.setItem('lms_current_user', JSON.stringify(currentUser)); // Update session
+                    saveDB();
+                    app.renderProfile();
+                };
+                if(file) reader.readAsDataURL(file);
+            },
+
+            updateLearningBadge: () => {
+                if(!currentUser) return;
+                const count = db.enrollments.filter(e => e.userId === currentUser.id && !e.completed).length;
+                const badge = document.getElementById('learning-badge');
+                if(count > 0) {
+                    badge.style.display = 'block';
+                    badge.innerText = count;
+                } else {
+                    badge.style.display = 'none';
+                }
+            },
+
+            toggleTheme: () => {
+                const isDark = document.getElementById('theme-toggle').checked;
+                if(isDark) {
+                    document.body.classList.remove('light-mode');
+                    localStorage.setItem('lms_theme', 'dark');
+                } else {
+                    document.body.classList.add('light-mode');
+                    localStorage.setItem('lms_theme', 'light');
+                }
+            },
+
+            renderProfile: () => {
+                document.getElementById('profile-name').innerText = currentUser.name;
+                document.getElementById('profile-role').innerText = currentUser.role.toUpperCase();
+                document.getElementById('profile-bio').innerText = currentUser.bio || "";
+                document.getElementById('profile-img-display').src = currentUser.pic || "https://via.placeholder.com/100?text=User";
+            },
+
+            // --- Course Management ---
+            renderHome: () => {
+                const container = document.getElementById('course-list');
+                container.innerHTML = '';
+                
+                const search = document.getElementById('course-search');
+                const term = search ? search.value.toLowerCase() : '';
+                
+                const filtered = db.courses.filter(c => c.title.toLowerCase().includes(term) || c.desc.toLowerCase().includes(term));
+                
+                if(filtered.length === 0) container.innerHTML = '<p class="text-sec" style="text-align:center; margin-top: 20px;">No courses found.</p>';
+
+                filtered.forEach(c => {
+                    const el = document.createElement('div');
+                    el.className = 'card';
+                    el.style.cursor = 'pointer';
+                    el.onclick = () => ui.showCoursePreview(c.id);
+                    el.innerHTML = `
+                        <div class="course-img"><i class="fas fa-play-circle fa-2x"></i></div>
+                        <h3>${c.title}</h3>
+                        <p class="text-sec">${c.desc}</p>
+                        <p style="margin-top:5px; font-size: 12px; color: var(--primary);">Instr: ${c.instructor}</p>
+                        <button class="btn" style="margin-top:10px;">View Details</button>
+                    `;
+                    container.appendChild(el);
+                });
+            },
+
+            renderAdmin: () => {
+                if(currentUser.role !== 'admin') return;
+                document.getElementById('stat-users').innerText = db.users.length;
+                document.getElementById('stat-courses').innerText = db.courses.length;
+
+                // Set Color Inputs
+                if(document.getElementById('cert-col-primary')) {
+                    document.getElementById('cert-col-primary').value = db.settings.certPrimary;
+                    document.getElementById('cert-col-secondary').value = db.settings.certSecondary;
+                }
+
+                // Render Chart
+                const ctx = document.getElementById('adminChart');
+                if(ctx) {
+                    const labels = db.courses.map(c => c.title);
+                    const data = db.courses.map(c => db.enrollments.filter(e => e.courseId === c.id).length);
+
+                    if(window.adminChartInstance) window.adminChartInstance.destroy();
+
+                    window.adminChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Enrollments',
+                                data: data,
+                                backgroundColor: '#3d5afe',
+                                borderRadius: 5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: { beginAtZero: true, ticks: { stepSize: 1, color: '#888' } },
+                                x: { ticks: { color: '#888' } }
+                            },
+                            plugins: { legend: { labels: { color: '#888' } } }
+                        }
+                    });
+
+                    // Render User Distribution Pie Chart
+                    const ctxPie = document.getElementById('userPieChart');
+                    if(ctxPie) {
+                        const students = db.users.filter(u => u.role === 'student').length;
+                        const instructors = db.users.filter(u => u.role === 'instructor').length;
+                        const admins = db.users.filter(u => u.role === 'admin').length;
+
+                        if(window.userPieChartInstance) window.userPieChartInstance.destroy();
+
+                        window.userPieChartInstance = new Chart(ctxPie, {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['Students', 'Instructors', 'Admins'],
+                                datasets: [{
+                                    data: [students, instructors, admins],
+                                    backgroundColor: ['#00e676', '#3d5afe', '#ff1744'],
+                                    borderWidth: 0
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'bottom', labels: { color: '#888' } } }
+                            }
+                        });
+                    }
+                }
+
+                const list = document.getElementById('admin-course-list');
+                list.innerHTML = '';
+                db.courses.forEach(c => {
+                    const enrolled = db.enrollments.filter(e => e.courseId === c.id).length;
+                    const price = c.price || 0;
+                    const valuation = (enrolled * price).toFixed(2);
+
+                    list.innerHTML += `
+                        <div class="card">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <b>${c.title}</b>
+                                <button class="btn btn-danger" style="width:auto; padding:5px 10px; margin:0;" onclick="app.deleteCourse(${c.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-sec);">
+                                <span><i class="fas fa-users"></i> ${enrolled} Students</span>
+                                <span><i class="fas fa-tag"></i> $${price}</span>
+                                <span style="color:var(--success);"><i class="fas fa-chart-line"></i> $${valuation}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            },
+
+            exportCSV: () => {
+                const rows = [
+                    ["Course Title", "Instructor", "Price", "Students", "Valuation"]
+                ];
+
+                db.courses.forEach(c => {
+                    const enrolled = db.enrollments.filter(e => e.courseId === c.id).length;
+                    const price = c.price || 0;
+                    const valuation = (enrolled * price).toFixed(2);
+                    rows.push([
+                        `"${c.title.replace(/"/g, '""')}"`,
+                        `"${c.instructor.replace(/"/g, '""')}"`,
+                        price,
+                        enrolled,
+                        valuation
+                    ]);
+                });
+
+                let csvContent = "data:text/csv;charset=utf-8," 
+                    + rows.map(e => e.join(",")).join("\n");
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "lms_admin_stats.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            },
+
+            saveCertSettings: () => {
+                const p = document.getElementById('cert-col-primary').value;
+                const s = document.getElementById('cert-col-secondary').value;
+                db.settings.certPrimary = p;
+                db.settings.certSecondary = s;
+                saveDB();
+                ui.showToast("Certificate Settings Saved");
+            },
+
+            createCourse: () => {
+                const title = document.getElementById('c-title').value;
+                const desc = document.getElementById('c-desc').value;
+                const instructor = document.getElementById('c-instructor').value;
+                const price = parseFloat(document.getElementById('c-price').value) || 0;
+                
+                // Get lessons
+                const lessons = [];
+                document.querySelectorAll('.lesson-url').forEach((input, index) => {
+                    if(input.value) {
+                        lessons.push({ title: `Lesson ${index + 1}`, type: 'video', url: input.value });
+                    }
+                });
+
+                if(!title || lessons.length === 0) return alert("Title and at least 1 lesson required.");
+
+                db.courses.push({
+                    id: Date.now(),
+                    title, desc, instructor, price, lessons, rating: 0
+                });
+                saveDB();
+                ui.showToast("Course Created!");
+                ui.nav('admin-screen');
+            },
+
+            deleteCourse: (id) => {
+                if(confirm("Are you sure?")) {
+                    db.courses = db.courses.filter(c => c.id !== id);
+                    saveDB();
+                    app.renderAdmin();
+                }
+            },
+
+            // --- Student Learning ---
+            enroll: (courseId) => {
+                // Check if already enrolled
+                let enrollment = db.enrollments.find(e => e.userId === currentUser.id && e.courseId === courseId);
+                
+                if(!enrollment) {
+                    enrollment = {
+                        userId: currentUser.id,
+                        courseId: courseId,
+                        progress: [], // Array of completed lesson indices
+                        completed: false
+                    };
+                    db.enrollments.push(enrollment);
+                    saveDB();
+                    ui.showToast("Enrolled Successfully");
+                    app.updateLearningBadge();
+                }
+                
+                app.openPlayer(courseId);
+            },
+
+            renderMyCourses: () => {
+                const container = document.getElementById('enrolled-list');
+                container.innerHTML = '';
+                const myEnrollments = db.enrollments.filter(e => e.userId === currentUser.id);
+
+                if(myEnrollments.length === 0) container.innerHTML = '<p class="text-sec">No courses yet.</p>';
+
+                myEnrollments.forEach(e => {
+                    const c = db.courses.find(course => course.id === e.courseId);
+                    if(c) {
+                        const pct = Math.round((e.progress.length / c.lessons.length) * 100);
+                        const el = document.createElement('div');
+                        el.className = 'card';
+                        el.innerHTML = `
+                            <h3>${c.title}</h3>
+                            <div class="progress-container"><div class="progress-bar" style="width:${pct}%"></div></div>
+                            <p class="text-sec">${pct}% Completed</p>
+                            <button class="btn" onclick="app.openPlayer(${c.id})">Resume</button>
+                        `;
+                        container.appendChild(el);
+                    }
+                });
+            },
+
+            openPlayer: (courseId) => {
+                currentCourseId = courseId;
+                const course = db.courses.find(c => c.id === courseId);
+                const enrollment = db.enrollments.find(e => e.userId === currentUser.id && e.courseId === courseId);
+
+                document.getElementById('player-title').innerText = course.title;
+                
+                // Render Lesson List
+                const list = document.getElementById('player-lessons');
+                list.innerHTML = '';
+                course.lessons.forEach((l, idx) => {
+                    const isCompleted = enrollment.progress.includes(idx);
+                    list.innerHTML += `
+                        <div class="card" onclick="app.playVideo('${l.url}', ${idx})" style="cursor:pointer; border-left: 4px solid ${isCompleted ? 'var(--success)' : 'var(--primary)'}">
+                            ${l.title} 
+                            ${isCompleted ? '<i class="fas fa-check-circle" style="color:var(--success); float:right;"></i>' : ''}
+                        </div>
+                    `;
+                });
+
+                // Play first lesson or first uncompleted
+                app.playVideo(course.lessons[0].url, 0);
+                app.updateProgressUI(course, enrollment);
+                
+                // Reset and Render Reviews
+                app.setRating(0);
+                if(document.getElementById('review-text')) document.getElementById('review-text').value = '';
+                app.renderReviews(courseId);
+
+                ui.nav('player-screen');
+            },
+
+            playVideo: (url, idx) => {
+                // Extract Youtube ID (Basic logic)
+                let videoId = "";
+                if(url.includes("v=")) videoId = url.split('v=')[1].split('&')[0];
+                else if(url.includes("youtu.be/")) videoId = url.split('youtu.be/')[1];
+                
+                document.getElementById('video-frame').src = `https://www.youtube.com/embed/${videoId}`;
+                
+                // Auto mark complete when clicked (Simulation of finishing)
+                app.markLessonComplete(idx);
+            },
+
+            markLessonComplete: (idx) => {
+                const enrollment = db.enrollments.find(e => e.userId === currentUser.id && e.courseId === currentCourseId);
+                if(!enrollment.progress.includes(idx)) {
+                    enrollment.progress.push(idx);
+                    saveDB();
+                    
+                    const course = db.courses.find(c => c.id === currentCourseId);
+                    app.updateProgressUI(course, enrollment);
+                }
+            },
+
+            updateProgressUI: (course, enrollment) => {
+                const pct = Math.round((enrollment.progress.length / course.lessons.length) * 100);
+                document.getElementById('player-progress').style.width = pct + '%';
+                document.getElementById('player-percent').innerText = pct + '% Completed';
+
+                // Certificate check
+                const certArea = document.getElementById('certificate-area');
+                if(pct === 100) {
+                    enrollment.completed = true;
+                    saveDB();
+                    certArea.style.display = 'block';
+                } else {
+                    certArea.style.display = 'none';
+                }
+                app.updateLearningBadge();
+            },
+
+            setRating: (val) => {
+                currentRatingVal = val;
+                const stars = document.querySelectorAll('#rating-input i');
+                stars.forEach(s => {
+                    const sVal = parseInt(s.getAttribute('data-val'));
+                    s.className = sVal <= val ? "fas fa-star" : "far fa-star";
+                });
+            },
+
+            submitReview: () => {
+                const text = document.getElementById('review-text').value;
+                if(currentRatingVal === 0) return alert("Please select a star rating.");
+                if(!text.trim()) return alert("Please write a review.");
+
+                const course = db.courses.find(c => c.id === currentCourseId);
+                if(!course.reviews) course.reviews = [];
+
+                const review = {
+                    id: Date.now(),
+                    userId: currentUser.id,
+                    userName: currentUser.name,
+                    userPic: currentUser.pic,
+                    rating: currentRatingVal,
+                    text: text,
+                    date: new Date().toLocaleDateString()
+                };
+
+                course.reviews.unshift(review);
+                
+                // Update Average Rating
+                const total = course.reviews.reduce((acc, r) => acc + r.rating, 0);
+                course.rating = (total / course.reviews.length).toFixed(1);
+
+                saveDB();
+                ui.showToast("Review Submitted!");
+                
+                // Reset Form
+                document.getElementById('review-text').value = '';
+                app.setRating(0);
+                app.renderReviews(currentCourseId);
+            },
+
+            renderReviews: (courseId) => {
+                const course = db.courses.find(c => c.id === courseId);
+                const list = document.getElementById('reviews-list');
+                list.innerHTML = '';
+
+                if(!course.reviews || course.reviews.length === 0) {
+                    list.innerHTML = '<p class="text-sec" style="text-align:center;">No reviews yet. Be the first!</p>';
+                    return;
+                }
+
+                course.reviews.forEach(r => {
+                    let starsHtml = '';
+                    for(let i=1; i<=5; i++) {
+                        starsHtml += `<i class="${i <= r.rating ? 'fas' : 'far'} fa-star"></i>`;
+                    }
+
+                    list.innerHTML += `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-user">
+                                    <img src="${r.userPic || 'https://via.placeholder.com/30?text=U'}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                                    ${r.userName}
+                                </div>
+                                <span class="review-date">${r.date}</span>
+                            </div>
+                            <div class="review-stars">${starsHtml}</div>
+                            <p>${r.text}</p>
+                        </div>
+                    `;
+                });
+            },
+
+            generateCertificate: () => {
+                // UX: Show loading state
+                const btn = document.querySelector('#certificate-area button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                btn.disabled = true;
+
+                // Check dependencies
+                if (!window.jspdf) {
+                    alert("PDF Library not loaded. Please check your internet connection.");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                const canvas = document.getElementById('certCanvas');
+                const ctx = canvas.getContext('2d');
+                const course = db.courses.find(c => c.id === currentCourseId);
+                
+                if (!course) {
+                    alert("Course data not found. Please refresh the page.");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                const date = new Date().toLocaleDateString();
+
+                const drawAndSave = (logoImg) => {
+                    try {
+                        // Clear Canvas
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                        // Background
+                        ctx.fillStyle = "#fff";
+                        ctx.fillRect(0, 0, 800, 600);
+                        
+                        // Professional Border
+                        ctx.lineWidth = 10;
+                        ctx.strokeStyle = "#3d5afe";
+                        ctx.strokeStyle = db.settings.certPrimary;
+                        ctx.strokeRect(20, 20, 760, 560);
+                        
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = "#aaa";
+                        ctx.strokeRect(35, 35, 730, 530);
+
+                        // Draw Logo (Top Center)
+                        if (logoImg) {
+                            const logoWidth = 80;
+                            const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
+                            ctx.drawImage(logoImg, 400 - (logoWidth/2), 50, logoWidth, logoHeight);
+                        }
+
+                        // Header
+                        ctx.fillStyle = "#1a237e";
+                        ctx.fillStyle = db.settings.certSecondary;
+                        ctx.textAlign = "center";
+                        ctx.font = "bold 40px serif";
+                        ctx.fillText("CERTIFICATE OF COMPLETION", 400, 150);
+
+                        // Sub-header
+                        ctx.fillStyle = "#555";
+                        ctx.font = "italic 24px serif";
+                        ctx.fillText("This is to certify that", 400, 220);
+
+                        // Student Name
+                        ctx.fillStyle = "#000";
+                        ctx.font = "bold 50px serif";
+                        ctx.fillText(currentUser.name, 400, 280);
+                        
+                        // Underline Name
+                        ctx.beginPath();
+                        ctx.moveTo(250, 290);
+                        ctx.lineTo(550, 290);
+                        ctx.strokeStyle = "#333";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+
+                        // Middle Text
+                        ctx.fillStyle = "#555";
+                        ctx.font = "italic 22px serif";
+                        ctx.fillText("has successfully completed the course", 400, 350);
+
+                        // Course Title
+                        ctx.fillStyle = "#3d5afe";
+                        ctx.fillStyle = db.settings.certPrimary;
+                        ctx.font = "bold 36px sans-serif";
+                        ctx.fillText(course.title, 400, 400);
+
+                        // Footer Section (Date Only)
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = "#333";
+
+                        // Date (Centered)
+                        ctx.textAlign = "center";
+                        ctx.fillStyle = "#000";
+                        ctx.font = "18px sans-serif";
+                        ctx.fillText(date, 400, 480); 
+                        ctx.beginPath();
+                        ctx.moveTo(300, 490);
+                        ctx.lineTo(500, 490); // Line
+                        ctx.stroke();
+                        ctx.fillStyle = "#555";
+                        ctx.font = "14px sans-serif";
+                        ctx.fillText("Date", 400, 515);
+
+                        // Brand
+                        ctx.fillStyle = "#ccc";
+                        ctx.font = "12px sans-serif";
+                        ctx.fillText("Verified by LMS Pro", 400, 570);
+
+                        // Add QR Code (Synchronous)
+                        if(window.QRious) {
+                            try {
+                                const qr = new QRious({
+                                    value: `https://lms-pro.com/verify?u=${currentUser.id}&c=${course.id}`,
+                                    size: 80
+                                });
+                                ctx.drawImage(qr.canvas, 60, 460);
+                                ctx.fillStyle = "#333";
+                                ctx.font = "10px sans-serif";
+                                ctx.fillText("Scan to Verify", 100, 555);
+                            } catch(e) {
+                                console.warn("QR Generation failed", e);
+                            }
+                        }
+
+                        // Generate PDF
+                        const imgData = canvas.toDataURL('image/png');
+                        const { jsPDF } = window.jspdf;
+                        const pdf = new jsPDF({
+                            orientation: 'landscape',
+                            unit: 'px',
+                            format: [800, 600]
+                        });
+                        pdf.addImage(imgData, 'PNG', 0, 0, 800, 600);
+                        pdf.save(`Certificate_${course.title.replace(/[^a-z0-9]/gi, '_')}.pdf`);
+                        ui.showToast("Certificate Downloaded");
+
+                    } catch (e) {
+                        console.error(e);
+                        if (e.name === 'SecurityError') {
+                            alert("Security Error: Tainted Canvas.\n\nIf you are running this file locally (file://), please use a local server (like VS Code Live Server) to allow image export.");
+                        } else {
+                            alert("Error generating PDF: " + e.message);
+                        }
+                    } finally {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                };
+
+                // Load Logo
+                const logo = new Image();
+                logo.crossOrigin = "Anonymous"; // Prevent CORS issues if hosted
+                logo.src = 'logo.png';
+                
+                // Handle Logo Loading with Timeout to prevent hanging
+                let logoProcessed = false;
+                const onLogoReady = (img) => {
+                    if(logoProcessed) return;
+                    logoProcessed = true;
+                    drawAndSave(img);
+                };
+
+                logo.onload = () => onLogoReady(logo);
+                logo.onerror = () => {
+                    console.warn("Logo failed to load");
+                    onLogoReady(null);
+                };
+                setTimeout(() => onLogoReady(null), 2000); // Fallback after 2s
+            },
+
+            emailCertificate: (btn) => {
+                if (!currentUser || !currentUser.email) return alert("No email found.");
+                
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                btn.style.opacity = "0.7";
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.style.opacity = "1";
+                    ui.showToast(`Certificate sent to ${currentUser.email}`);
+                }, 2000);
+            }
+        };
+
+        // Start App
+        document.addEventListener('DOMContentLoaded', app.init);
+
+    </script>
+</body>
+</html>
